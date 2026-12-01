@@ -14,6 +14,7 @@
       <span>LabelCheck <span class="brand-light">India</span></span>
     </a>
     <span class="topbar-note">Legal Metrology · Packaged Commodities Rules, 2011</span>
+    <button class="how-link" id="open-how" type="button">How it works</button>
   </header>
 
   <main class="page-shell">
@@ -21,18 +22,6 @@
       <p class="eyebrow">PACKAGED COMMODITY REVIEW</p>
       <h1>Packaged-Label Compliance Checker</h1>
       <p class="hero-copy">Review product label declarations against India’s packaged commodities requirements.</p>
-    </section>
-
-    <section class="panel how-panel" aria-labelledby="how-heading">
-      <p class="step-label">PIPELINE</p><h2 id="how-heading">How it works</h2>
-      <ol class="pipeline-list">
-        <li><b>Upload</b><span>Add JPG or PNG label images.</span></li>
-        <li><b>OCR</b><span>Tesseract reads the label text in your browser.</span></li>
-        <li><b>Regex extraction</b><span>Patterns identify declared fields from OCR text.</span></li>
-        <li><b>Rule engine</b><span>Configured rules check field presence and format.</span></li>
-        <li><b>Verdict</b><span>Findings summarize checks and OCR confidence.</span></li>
-        <li><b>Report</b><span>Download results or open a printable summary.</span></li>
-      </ol>
     </section>
 
     <section class="panel regulations-panel" aria-labelledby="regulations-heading">
@@ -73,13 +62,6 @@
       <div class="progress-track" role="progressbar" aria-label="Compliance check progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
     </section>
 
-    <section class="metrics-grid" aria-label="Compliance metrics">
-      <article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▧</span><div><p>Total labels</p><strong>—</strong><span>Images reviewed</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Compliant</p><strong>—</strong><span>Meet all checks</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-red" aria-hidden="true">!</span><div><p>Non-compliant</p><strong>—</strong><span>Require attention</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Needs review</p><strong>—</strong><span>Check manually</span></div></article>
-    </section>
-
     <section class="panel results-panel" aria-labelledby="results-heading">
       <div class="results-heading">
         <div><p class="step-label">STEP 2</p><h2 id="results-heading">Compliance results</h2><p class="section-copy">Field-level findings for each uploaded label.</p></div>
@@ -98,8 +80,28 @@
       <div class="table-footer"><span>Showing sample results</span><span>Expand a row to view field-level findings</span></div>
     </section>
 
+    <section class="metrics-grid" aria-label="Compliance metrics">
+      <article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▧</span><div><p>Total labels</p><strong>—</strong><span>Images reviewed</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Compliant</p><strong>—</strong><span>Meet all checks</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-red" aria-hidden="true">!</span><div><p>Non-compliant</p><strong>—</strong><span>Require attention</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Needs review</p><strong>—</strong><span>Check manually</span></div></article>
+    </section>
+
     <footer class="page-footer"><span>Packaged-Label Compliance Checker</span><span>For guidance only · Verify against applicable rules</span></footer>
   </main>
+  <dialog class="how-dialog" id="how-dialog" aria-labelledby="how-heading">
+    <div class="panel how-panel">
+      <div class="how-dialog-heading"><div><p class="step-label">PIPELINE</p><h2 id="how-heading">How it works</h2></div><button class="how-close" id="close-how" type="button" aria-label="Close How it works">×</button></div>
+      <ol class="pipeline-list">
+        <li><b>Upload</b><span>Add JPG or PNG label images.</span></li>
+        <li><b>OCR</b><span>Tesseract reads the label text in your browser.</span></li>
+        <li><b>Regex extraction</b><span>Patterns identify declared fields from OCR text.</span></li>
+        <li><b>Rule engine</b><span>Configured rules check field presence and format.</span></li>
+        <li><b>Verdict</b><span>Findings summarize checks and OCR confidence.</span></li>
+        <li><b>Report</b><span>Download results or open a printable summary.</span></li>
+      </ol>
+    </div>
+  </dialog>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="ocr.js"></script>
   <script src="rules.js"></script>

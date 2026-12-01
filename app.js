@@ -304,3 +304,10 @@ LabelRules.loadRules().then((config) => {
   regulationsError.hidden = false;
   regulationsError.textContent = `Could not load Rules & Regulations. ${error.message} Serve the folder over HTTP and confirm rules.json is present.`;
 });
+
+const howDialog = document.getElementById("how-dialog");
+document.getElementById("open-how").addEventListener("click", () => howDialog.showModal());
+document.getElementById("close-how").addEventListener("click", () => howDialog.close());
+howDialog.addEventListener("click", (event) => {
+  if (event.target === howDialog) howDialog.close();
+});
