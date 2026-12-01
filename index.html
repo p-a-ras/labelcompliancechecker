@@ -35,6 +35,16 @@
       </ol>
     </section>
 
+    <section class="panel regulations-panel" aria-labelledby="regulations-heading">
+      <div class="regulations-heading">
+        <div><p class="step-label">REFERENCE</p><h2 id="regulations-heading">Rules &amp; Regulations</h2></div>
+        <label class="visually-hidden" for="regulation-select">Select a regulation</label>
+        <select id="regulation-select" aria-controls="regulation-details"><option value="">Select a regulation</option></select>
+      </div>
+      <p id="regulations-error" class="upload-error" role="status" hidden></p>
+      <div id="regulation-details" class="regulation-details" aria-live="polite"><p>Select an entry to view its details.</p></div>
+    </section>
+
     <section class="panel upload-panel" aria-labelledby="upload-heading">
       <div class="section-heading">
         <div><p class="step-label">STEP 1</p><h2 id="upload-heading">Add product label images</h2></div>

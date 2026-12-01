@@ -1,6 +1,24 @@
 {
   "_note": "These draft checks must be verified against the official Legal Metrology (Packaged Commodities) Rules, 2011 text and applicable amendments before use.",
   "confidenceThreshold": 45,
+  "regulations": [
+    {
+      "id": "legal-metrology-packaged-commodities-2011",
+      "name": "Legal Metrology (Packaged Commodities) Rules, 2011",
+      "authority": "Government of India, Ministry of Consumer Affairs, Food and Public Distribution (Department of Consumer Affairs)",
+      "summary": "These rules prescribe declarations for pre-packaged commodities, including identity, quantity, price, responsible business details, and consumer contact information. This project checks only the specific formats and fields listed below; verify requirements and clause references against the official text.",
+      "source": "ADD OFFICIAL LINK",
+      "checkedByTool": true
+    },
+    {
+      "id": "fssai-packaging-labelling-2020",
+      "name": "FSSAI: Food Safety and Standards (Packaging and Labelling) Regulations, 2020",
+      "authority": "Food Safety and Standards Authority of India (FSSAI), Ministry of Health and Family Welfare, Government of India",
+      "summary": "Food packaging and labelling requirements apply to regulated food products. This project currently has no FSSAI rules in its rule engine and does not check these requirements.",
+      "source": "ADD OFFICIAL LINK",
+      "checkedByTool": false
+    }
+  ],
   "rules": [
     {
       "id": "commodity-name",
@@ -9,6 +27,7 @@
       "pattern": ".+",
       "errorMessage": "Commodity name was not detected.",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(1)(a)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     },
     {
       "id": "net-quantity",
@@ -17,6 +36,7 @@
       "pattern": "^\\s*(?:net\\s*(?:qty|quantity)\\s*[:.-]?\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:mg|g|kg|ml|cl|l|n|pieces?)\\s*$",
       "errorMessage": "Net quantity must contain a numeric value and a supported unit (g, kg, mg, ml, L, cl, N, or pieces).",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(1)(d)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     },
     {
       "id": "mrp",
@@ -25,6 +45,7 @@
       "pattern": "^(?:(?:m\\s*\\.?\\s*r\\s*\\.?\\s*p\\.?|maximum\\s*retail\\s*price)\\s*[:.-]?\\s*)?(?:(?:rs\\.?|₹)\\s*)?\\d+(?:[,.]\\d{1,2})?(?:\\s*\\/-)?$",
       "errorMessage": "Maximum retail price must contain a numeric amount.",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(1)(e)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     },
     {
       "id": "manufacturer-packer-importer",
@@ -34,6 +55,7 @@
       "flags": "i",
       "errorMessage": "Manufacturer, packer, or importer name and address were not detected.",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(1)(a) and Rule 6(1)(b)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     },
     {
       "id": "postal-pin",
@@ -42,6 +64,7 @@
       "pattern": "(?:^|\\D)\\d{6}(?:\\D|$)",
       "errorMessage": "A 6-digit PIN code was not detected in the manufacturer, packer, or importer address.",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(1)(a) and Rule 6(1)(b)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     },
     {
       "id": "manufacture-packing-import-date",
@@ -50,6 +73,7 @@
       "pattern": "^(?:0[1-9]|1[0-2])\\/\\d{4}$",
       "errorMessage": "Manufacture, packing, or import date must be in MM/YYYY form.",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(1)(d)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     },
     {
       "id": "consumer-care",
@@ -59,6 +83,7 @@
       "flags": "i",
       "errorMessage": "Consumer care contact details were not detected.",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(2)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     },
     {
       "id": "country-of-origin",
@@ -67,6 +92,7 @@
       "pattern": ".+",
       "errorMessage": "Country of origin was not detected.",
       "reference": "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(1)(aa)"
+      ,"regulation": "legal-metrology-packaged-commodities-2011"
     }
   ]
 }

@@ -209,3 +209,98 @@ renderPreviews();
 document.getElementById("download-csv").addEventListener("click", () => LabelReport.exportCSV(latestResults));
 document.getElementById("download-json").addEventListener("click", () => LabelReport.exportJSON(latestResults));
 document.getElementById("print-report").addEventListener("click", () => LabelReport.openPrintReport(latestResults));
+
+const regulationSelect = document.getElementById("regulation-select");
+const regulationDetails = document.getElementById("regulation-details");
+const regulationsError = document.getElementById("regulations-error");
+
+function showRegulation(regulation, rules) {
+  regulationDetails.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = regulation.name;
+  const authority = document.createElement("p");
+  authority.className = "authority";
+  authority.textContent = `Issued by: ${regulation.authority}`;
+  const summary = document.createElement("p");
+  summary.className = "regulation-summary";
+  summary.textContent = regulation.summary;
+  const status = document.createElement("span");
+  status.className = "regulation-status";
+  status.textContent = regulation.checkedByTool ? "Checked by this tool (listed checks only)" : "Reference only, not checked by this tool";
+  regulationDetails.append(heading, authority, summary, status);
+
+  const related = rules.filter((rule) => rule.regulation === regulation.id);
+  if (related.length) {
+    const table = document.createElement("table");
+    table.className = "regulation-list";
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    ["Rule ID", "Field", "Requirement", "Rule reference"].forEach((label) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      headerRow.append(th);
+    });
+    thead.append(headerRow);
+    const tbody = document.createElement("tbody");
+    related.forEach((rule) => {
+      const row = document.createElement("tr");
+      [rule.id, rule.field, rule.required ? "Required" : "Optional", rule.reference || "Verify against official text"].forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        row.append(td);
+      });
+      tbody.append(row);
+    });
+    table.append(thead, tbody);
+    regulationDetails.append(table);
+  } else {
+    const none = document.createElement("p");
+    none.className = "regulation-summary";
+    none.textContent = "No rules from this regulation are currently checked by the rule engine.";
+    regulationDetails.append(none);
+  }
+
+  const source = document.createElement("a");
+  source.className = "regulation-source";
+  if (/^https:\/\//i.test(regulation.source || "")) {
+    source.href = regulation.source;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "Official source (opens in a new tab)";
+  } else {
+    source.classList.add("placeholder");
+    source.href = "#";
+    source.textContent = "ADD OFFICIAL LINK";
+    source.addEventListener("click", (event) => event.preventDefault());
+  }
+  regulationDetails.append(source);
+}
+
+regulationSelect.addEventListener("change", async () => {
+  const chosenId = regulationSelect.value;
+  if (!chosenId) {
+    regulationDetails.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Select an entry to view its details." }));
+    return;
+  }
+  try {
+    const config = await LabelRules.loadRules();
+    const regulation = (config.regulations || []).find((item) => item.id === chosenId);
+    if (regulation) showRegulation(regulation, config.rules);
+  } catch (error) {
+    regulationsError.hidden = false;
+    regulationsError.textContent = `Could not load regulation details: ${error.message}`;
+  }
+});
+
+LabelRules.loadRules().then((config) => {
+  (config.regulations || []).forEach((regulation) => {
+    const option = document.createElement("option");
+    option.value = regulation.id;
+    option.textContent = regulation.name;
+    regulationSelect.append(option);
+  });
+}).catch((error) => {
+  regulationsError.hidden = false;
+  regulationsError.textContent = `Could not load Rules & Regulations. ${error.message} Serve the folder over HTTP and confirm rules.json is present.`;
+});
