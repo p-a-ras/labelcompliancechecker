@@ -25,9 +25,61 @@ function extractFields(text, wordConfidences = [], imageConfidence = 0) {
   const mrpLine = findLine(/\b(?:m\s*\.?\s*r\s*\.?\s*p\.?|maximum\s*retail\s*price)\b/i);
   const mrp = extract(/(?:m\s*\.?\s*r\s*\.?\s*p\.?|maximum\s*retail\s*price)\s*[:.-]?\s*(?:(?:rs\.?|inr|\u20B9)\s*)?(\d{1,6}(?:\.\d{1,2})?)(?!\d)/i, mrpLine);
 
-  const commodityLine = findLine(/\b(?:commodity|product|common)\s*(?:name)?\s*[:.-]/i);
-  const commodity = extract(/(?:commodity|product|common)\s*(?:name)?\s*[:.-]\s*(.+)/i, commodityLine) ||
-    (lines.find((line) => /^[A-Z][A-Z0-9 &,'-]{2,40}$/.test(line) && !/^(MRP|INDIA|MADE IN)/i.test(line)) || null);
+  // Edit these lists to tune conservative commodity-name detection.
+  const commodityStopPhrases = [
+    "good to know", "good to talk", "our commitment", "quality", "nutrition information",
+    "ingredients", "storage", "consumer care", "customer care", "net weight", "net quantity",
+    "may contain", "best before", "directions", "preparation", "serving suggestion",
+    "manufactured by", "marketed by", "packed by", "imported by", "for sale in",
+    "fssai", "licence", "license", "mrp", "maximum retail price", "keep in a cool",
+    "store in", "talk to us", "contact", "customer support", "about us", "our promise"
+  ];
+  const commodityProductNouns = [
+    "noodles", "noodle", "biscuits", "biscuit", "cookies", "tea", "oil", "milk", "salt",
+    "soap", "shampoo", "rice", "flour", "atta", "sugar", "juice", "water", "coffee",
+    "masala", "spices", "snack", "chips", "detergent", "toothpaste", "honey", "ghee",
+    "butter", "cheese", "cereal", "oats", "sauce", "ketchup", "chocolate"
+  ];
+  const isReliableCommodity = (candidate) => {
+    const normalized = String(candidate || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    return normalized.length >= 3 && !commodityStopPhrases.some((phrase) => normalized.includes(phrase)) &&
+      !/^(?:good\s+to\s+know|good\s+to\s+talk|our\s+commitment|quality|nutrition|ingredients|storage)\b/i.test(normalized);
+  };
+  const extractAnchorValue = (line, pattern) => {
+    const value = extract(pattern, line);
+    return isReliableCommodity(value) ? value : null;
+  };
+  const commodityAnchors = [
+    /name\s+of\s+commodity\s*[:.-]?\s*(.+)/i,
+    /product\s+name\s*[:.-]?\s*(.+)/i,
+    /common\s+name\s*[:.-]?\s*(.+)/i,
+    /description\s*:\s*(.+)/i
+  ];
+  let commodity = null;
+  let commodityLine = null;
+  for (const anchor of commodityAnchors) {
+    for (const line of lines) {
+      const candidate = extractAnchorValue(line, anchor);
+      if (candidate) { commodity = candidate; commodityLine = line; break; }
+    }
+    if (commodity) break;
+  }
+  if (!commodity) {
+    commodityLine = lines.find((line) => isReliableCommodity(line) && commodityProductNouns.some((noun) => new RegExp(`\\b${noun}\\b`, "i").test(line))) || null;
+    if (commodityLine) commodity = commodityLine.replace(/^(?:brand\s*[:.-]?\s*)/i, "").trim();
+  }
+  // Logo adjacency is ambiguous in plain OCR text; only accept an adjacent line containing a known product noun.
+  if (!commodity) {
+    const brandLines = lines.map((line, index) => ({ line, index })).filter(({ line }) => /\b(?:maggi|nestle|nestlé|amul|tata|britannia|parle|fortune|surf|dove)\b/i.test(line));
+    for (const brand of brandLines) {
+      const adjacent = lines[brand.index + 1];
+      if (adjacent && isReliableCommodity(adjacent) && commodityProductNouns.some((noun) => new RegExp(`\\b${noun}\\b`, "i").test(adjacent))) {
+        commodity = adjacent;
+        commodityLine = adjacent;
+        break;
+      }
+    }
+  }
 
   const manufacturerLine = findLine(/\b(?:mfg\.?\s*by|mfd\.?\s*by|manufactured\s*by|marketed\s*by|packed\s*by|imported\s*by)\b/i);
   let manufacturer = null;
@@ -129,9 +181,25 @@ function testMaggiBackLabel() {
 function testExtractFields() {
   return sampleOCRTexts.map((sample, index) => ({ sample: index + 1, fields: extractFields(sample) }));
 }
+const commodityNameTestCases = [
+  { input: "GOOD TO KNOW\nMAGGI 2-MINUTE NOODLES", expected: "MAGGI 2-MINUTE NOODLES" },
+  { input: "GOOD TO TALK\nNESTLE CONSUMER CARE\nP.O. BAG NO 2, NEW DELHI", expected: null },
+  { input: "Our commitment to quality\nNutrition Information per 100g", expected: null },
+  { input: "Description: Tomato Ketchup\nIngredients: Tomato, sugar, salt", expected: "Tomato Ketchup" }
+];
+function testCommodityNameExtraction() {
+  return commodityNameTestCases.map(({ input, expected }) => ({
+    input,
+    expected,
+    actual: extractFields(input).commodityName.value,
+    passed: extractFields(input).commodityName.value === expected
+  }));
+}
 window.extractFields = extractFields;
 window.sampleOCRTexts = sampleOCRTexts;
 window.testExtractFields = testExtractFields;
+window.commodityNameTestCases = commodityNameTestCases;
+window.testCommodityNameExtraction = testCommodityNameExtraction;
 window.maggiBackLabelSample = maggiBackLabelSample;
 window.testMaggiBackLabel = testMaggiBackLabel;
 
