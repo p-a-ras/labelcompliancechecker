@@ -14,27 +14,10 @@
       <span>LabelCheck <span class="brand-light">India</span></span>
     </a>
     <span class="topbar-note">Legal Metrology · Packaged Commodities Rules, 2011</span>
+    <button class="how-link" id="how-it-works-open" type="button" aria-haspopup="dialog" aria-controls="how-it-works-dialog">How it works</button>
   </header>
 
   <main class="page-shell">
-    <section class="hero">
-      <p class="eyebrow">PACKAGED COMMODITY REVIEW</p>
-      <h1>Packaged-Label Compliance Checker</h1>
-      <p class="hero-copy">Review product label declarations against India’s packaged commodities requirements.</p>
-    </section>
-
-    <section class="panel how-panel" aria-labelledby="how-heading">
-      <p class="step-label">PIPELINE</p><h2 id="how-heading">How it works</h2>
-      <ol class="pipeline-list">
-        <li><b>Upload</b><span>Add JPG or PNG label images.</span></li>
-        <li><b>OCR</b><span>Tesseract reads the label text in your browser.</span></li>
-        <li><b>Regex extraction</b><span>Patterns identify declared fields from OCR text.</span></li>
-        <li><b>Rule engine</b><span>Configured rules check field presence and format.</span></li>
-        <li><b>Verdict</b><span>Findings summarize checks and OCR confidence.</span></li>
-        <li><b>Report</b><span>Download results or open a printable summary.</span></li>
-      </ol>
-    </section>
-
     <section class="panel regulations-panel" aria-labelledby="regulations-heading">
       <div class="regulations-heading">
         <div><p class="step-label">REFERENCE</p><h2 id="regulations-heading">Rules &amp; Regulations</h2></div>
@@ -43,6 +26,11 @@
       </div>
       <p id="regulations-error" class="upload-error" role="status" hidden></p>
       <div id="regulation-details" class="regulation-details" aria-live="polite"><p>Select an entry to view its details.</p></div>
+    </section>
+    <section class="hero">
+      <p class="eyebrow">PACKAGED COMMODITY REVIEW</p>
+      <h1>Packaged-Label Compliance Checker</h1>
+      <p class="hero-copy">Review product label declarations against India’s packaged commodities requirements.</p>
     </section>
 
     <section class="panel upload-panel" aria-labelledby="upload-heading">
@@ -73,18 +61,6 @@
       <div class="progress-track" role="progressbar" aria-label="Compliance check progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
     </section>
 
-    <section class="metrics-grid" aria-label="Compliance metrics">
-      <article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▧</span><div><p>Total labels</p><strong>—</strong><span>Images reviewed</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Compliant</p><strong>—</strong><span>Meet all checks</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-red" aria-hidden="true">!</span><div><p>Non-compliant</p><strong>—</strong><span>Require attention</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Needs review</p><strong>—</strong><span>Check manually</span></div></article>
-    </section>
-    <section class="panel extractor-metrics" aria-labelledby="extractor-metrics-heading">
-      <div class="section-heading"><div><p class="step-label">EXTRACTOR COMPARISON</p><h2 id="extractor-metrics-heading">Ground-truth metrics</h2></div><label class="secondary-button ground-truth-label" for="ground-truth-input">Upload ground-truth CSV</label><input id="ground-truth-input" class="visually-hidden" type="file" accept=".csv,text/csv"></div>
-      <p id="ground-truth-status" class="section-copy" role="status">Upload a ground-truth CSV to compare extractors.</p>
-      <div id="extractor-metrics-output" class="extractor-metrics-output" aria-live="polite"></div>
-    </section>
-
     <section class="panel results-panel" aria-labelledby="results-heading">
       <div class="results-heading">
         <div><h2 id="results-heading">Compliance results</h2><p class="section-copy">Field-level findings for each uploaded label.</p></div>
@@ -99,13 +75,52 @@
       <div class="table-footer"><span id="results-count">Showing 0 of 0 results</span><span>Expand a row to view field-level findings</span></div>
     </section>
 
+    <section class="metrics-grid" aria-label="Compliance metrics">
+      <article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▧</span><div><p>Total labels</p><strong>—</strong><span>Images reviewed</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Compliant</p><strong>—</strong><span>Meet all checks</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-red" aria-hidden="true">!</span><div><p>Non-compliant</p><strong>—</strong><span>Require attention</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Needs review</p><strong>—</strong><span>Check manually</span></div></article>
+    </section>
+    <section class="panel extractor-metrics" aria-labelledby="extractor-metrics-heading">
+      <div class="section-heading"><div><div class="step-label">EXTRACTOR COMPARISON</div><h2 id="extractor-metrics-heading">Ground-truth metrics</h2></div><label class="secondary-button ground-truth-label" for="ground-truth-input">Upload ground-truth CSV</label><input id="ground-truth-input" class="visually-hidden" type="file" accept=".csv,text/csv"></div>
+      <p id="ground-truth-status" class="section-copy" role="status">Upload a ground-truth CSV to compare extractors.</p>
+      <div id="extractor-metrics-output" class="extractor-metrics-output" aria-live="polite"></div>
+    </section>
+
     <footer class="page-footer"><span>Packaged-Label Compliance Checker</span><span>For guidance only · Verify against applicable rules</span></footer>
   </main>
+  <dialog class="how-dialog" id="how-it-works-dialog" aria-labelledby="how-it-works-title">
+    <section class="panel how-panel">
+      <header class="how-dialog-header"><div><p class="step-label">PIPELINE</p><h2 id="how-it-works-title">How it works</h2></div><button class="how-dialog-close" id="how-it-works-close" type="button" autofocus>Close</button></header>
+      <ol class="pipeline-list">
+        <li><b>Upload</b><span>Add JPG or PNG label images.</span></li>
+        <li><b>OCR</b><span>Tesseract reads the label text in your browser.</span></li>
+        <li><b>Regex extraction</b><span>Patterns identify declared fields from OCR text.</span></li>
+        <li><b>Improved extractor</b><span>Keyword anchors and fuzzy matching identify fields for comparison.</span></li>
+        <li><b>Rule engine</b><span>Configured rules check field presence and format.</span></li>
+        <li><b>Verdict</b><span>Findings summarize checks and OCR confidence.</span></li>
+        <li><b>Report</b><span>Download results or open a printable summary.</span></li>
+      </ol>
+    </section>
+  </dialog>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="ocr.js"></script>
   <script src="extractor2.js"></script>
   <script src="rules.js"></script>
   <script src="report.js"></script>
   <script src="app.js"></script>
+  <script>
+    (() => {
+      const dialog = document.getElementById("how-it-works-dialog");
+      const openButton = document.getElementById("how-it-works-open");
+      const closeButton = document.getElementById("how-it-works-close");
+      openButton.addEventListener("click", () => dialog.showModal());
+      closeButton.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      dialog.addEventListener("close", () => openButton.focus());
+    })();
+  </script>
 </body>
 </html>
