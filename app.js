@@ -20,6 +20,12 @@ let selectedFiles = [];
 let isRunning = false;
 let latestResults = [];
 
+// Keep OCR controls local to the upload controls without changing the page markup.
+const accuracyControls = document.createElement("div");
+accuracyControls.style.cssText = "display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font:11px Arial,sans-serif;color:#516078";
+accuracyControls.innerHTML = '<label>Accuracy <select id="ocr-accuracy"><option value="accurate" selected>Accurate</option><option value="fast">Fast</option></select></label><label><input id="ocr-debug" type="checkbox"> Debug</label><label><input id="ocr-hindi" type="checkbox"> Hindi (eng+hin)</label>';
+document.querySelector(".run-row").before(accuracyControls);
+
 function isSupportedImage(file) {
   return ["image/jpeg", "image/png"].includes(file.type) || /\.(jpe?g|png)$/i.test(file.name);
 }
@@ -72,9 +78,15 @@ function makeCell(content, className) {
   return cell;
 }
 
+function verdictClassFor(verdict) {
+  if (verdict === "COMPLIANT") return "badge-compliant";
+  if (verdict === "NON-COMPLIANT") return "badge-noncompliant";
+  return "badge-review";
+}
+
 async function renderResults(results) {
   latestResults = await Promise.all(results.map(async (item) => {
-    const fields = extractFields(item.rawText);
+    const fields = extractFields(item.rawText, item.wordConfidences, item.confidence);
     const improvedFields = await extractFieldsImproved(item);
     const improvedValues = Object.fromEntries(Object.entries(improvedFields).map(([key, entry]) => [key, entry.value]));
     const confidenceValues = Object.values(improvedFields).map((entry) => entry.confidence).filter((value) => value > 0);
@@ -83,10 +95,10 @@ async function renderResults(results) {
       LabelRules.evaluateFields(fields, item.confidence),
       LabelRules.evaluateFields(improvedValues, improvedConfidence)
     ]);
-    return { ...item, fields, improvedFields, verdict: "NEEDS REVIEW", findings: [], regexVerdict: regexEvaluation.verdict, improvedVerdict: improvedEvaluation.verdict };
+    return { ...item, fields, improvedFields, verdict: regexEvaluation.verdict, findings: regexEvaluation.findings, regexVerdict: regexEvaluation.verdict, improvedVerdict: improvedEvaluation.verdict };
   }));
   resultsBody.replaceChildren();
-  latestResults.forEach(({ file, rawText, confidence, error, fields }) => {
+  latestResults.forEach(({ file, rawText, confidence, error, fields, findings, variant, mode, wordConfidences, debugImages }) => {
     const row = document.createElement("tr");
     row.className = "result-row";
 
@@ -117,21 +129,19 @@ async function renderResults(results) {
       const line = document.createElement("span");
       const fieldLabel = document.createElement("b");
       fieldLabel.textContent = `${label}: `;
-      line.append(fieldLabel, document.createTextNode(value || "Not detected"));
+      const fieldResult = value && typeof value === "object" ? value : { value, status: value ? "FOUND" : "NOT_DETECTED" };
+      line.append(fieldLabel, document.createTextNode(fieldResult.value || (fieldResult.status === "BLANK_FIELD" ? "Blank on label" : "Not detected")));
       fieldList.append(line);
     });
     const confidenceLine = document.createElement("span");
     confidenceLine.className = "ocr-confidence";
     confidenceLine.textContent = error ? "Unreadable image · 0% confidence" : `Confidence · ${confidence}%`;
-    const snippet = document.createElement("pre");
-    snippet.className = "ocr-snippet";
-    snippet.textContent = rawText || (error ? "Could not read this image." : "No text detected.");
-    ocrCell.append(fieldList, confidenceLine, snippet);
+    ocrCell.append(fieldList, confidenceLine);
     row.append(makeCell(ocrCell));
 
     const verdict = document.createElement("span");
-    verdict.className = "badge badge-review";
-    verdict.innerHTML = "<i></i> NEEDS REVIEW";
+    verdict.className = `badge ${verdictClassFor(latestResults.find((entry) => entry.file === file)?.verdict || "NEEDS REVIEW")}`;
+    verdict.innerHTML = `<i></i> ${latestResults.find((entry) => entry.file === file)?.verdict || "NEEDS REVIEW"}`;
     row.append(makeCell(verdict));
 
     const detailsCell = document.createElement("td");
@@ -143,6 +153,8 @@ async function renderResults(results) {
     content.className = "finding-popover";
     const heading = document.createElement("strong");
     heading.textContent = "Raw OCR text";
+    const winningPass = document.createElement("p");
+    winningPass.textContent = `Best pass: ${variant || "unknown"} · ${mode || "auto"} · ${confidence ?? 0}% mean confidence`;
     const extractorColumns = document.createElement("div");
     extractorColumns.className = "extractor-columns";
     [
@@ -166,7 +178,33 @@ async function renderResults(results) {
     const fullText = document.createElement("pre");
     fullText.className = "ocr-full-text";
     fullText.textContent = rawText || (error ? `Unreadable image: ${error}` : "No text detected.");
-    content.append(heading, extractorColumns, fullText);
+    const words = document.createElement("p");
+    words.textContent = `Word confidences: ${(wordConfidences || []).map((word) => `${word.text} (${word.confidence}%)`).join(", ") || "none"}`;
+    content.append(heading, extractorColumns, winningPass, words);
+    const findingsList = document.createElement("ul");
+    findings.forEach((finding) => {
+      const item = document.createElement("li");
+      item.textContent = `${finding.field}: ${finding.status} — ${finding.reason}`;
+      findingsList.append(item);
+    });
+    content.append(findingsList);
+    if (document.getElementById("ocr-debug").checked) {
+      const debugHeading = document.createElement("strong");
+      debugHeading.textContent = "Debug: preprocessed variants and raw OCR text";
+      const previews = document.createElement("div");
+      previews.style.cssText = "display:flex;gap:8px;overflow:auto;margin-top:8px";
+      (debugImages || []).forEach((preview) => {
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        image.src = preview.dataUrl;
+        image.alt = `${preview.name} preprocessed image`;
+        image.style.cssText = "max-width:150px;max-height:120px;object-fit:contain";
+        const caption = document.createElement("figcaption");
+        caption.textContent = preview.name;
+        figure.append(image, caption); previews.append(figure);
+      });
+      content.append(debugHeading, previews, fullText);
+    }
     details.append(summary, content);
     detailsCell.append(details);
     row.append(detailsCell);
@@ -222,6 +260,10 @@ runButton.addEventListener("click", async () => {
       progressFill.style.width = `${progress.percent}%`;
       progressTrack.setAttribute("aria-valuenow", String(progress.percent));
       runCaption.textContent = `Reading ${progress.file.name} · ${progress.completed} of ${progress.total}`;
+    }, {
+      accuracy: document.getElementById("ocr-accuracy").value,
+      debug: document.getElementById("ocr-debug").checked,
+      hindi: document.getElementById("ocr-hindi").checked
     });
     await renderResults(results);
     document.getElementById("demo-badge").hidden = true;
