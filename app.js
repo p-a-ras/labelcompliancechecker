@@ -172,7 +172,7 @@ async function renderResults(results) {
     row.append(detailsCell);
     resultsBody.append(row);
   });
-  resultFooter.textContent = `${results.length} image${results.length === 1 ? "" : "s"} processed · OCR results only`;
+  resultFooter.textContent = `Showing ${latestResults.length} of ${latestResults.length} results`;
 }
 
 browseButton.addEventListener("click", () => imageInput.click());
@@ -224,6 +224,7 @@ runButton.addEventListener("click", async () => {
       runCaption.textContent = `Reading ${progress.file.name} · ${progress.completed} of ${progress.total}`;
     });
     await renderResults(results);
+    document.getElementById("demo-badge").hidden = true;
     runCaption.textContent = "OCR complete · Review extracted text below";
   } catch (error) {
     uploadError.textContent = error.message || "OCR could not start. Please try again.";
@@ -240,6 +241,22 @@ renderPreviews();
 document.getElementById("download-csv").addEventListener("click", () => LabelReport.exportCSV(latestResults));
 document.getElementById("download-json").addEventListener("click", () => LabelReport.exportJSON(latestResults));
 document.getElementById("print-report").addEventListener("click", () => LabelReport.openPrintReport(latestResults));
+
+document.getElementById("load-demo").addEventListener("click", async () => {
+  try {
+    const response = await fetch("demo_results.json");
+    if (!response.ok) throw new Error(`Demo data could not be loaded (${response.status}).`);
+    const demo = await response.json();
+    const demoResults = demo.map((item) => ({
+      file: { name: item.name, size: 0 }, rawText: item.rawText, confidence: item.confidence
+    }));
+    await renderResults(demoResults);
+    document.getElementById("demo-badge").hidden = false;
+  } catch (error) {
+    uploadError.textContent = error.message || "Demo data could not be loaded.";
+    uploadError.hidden = false;
+  }
+});
 
 const regulationSelect = document.getElementById("regulation-select");
 const regulationDetails = document.getElementById("regulation-details");

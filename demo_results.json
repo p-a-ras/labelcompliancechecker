@@ -1,0 +1,5 @@
+[
+  {"name":"green-tea-pack.jpg","rawText":"Commodity: Green Tea\nNet Qty: 100 g\nMRP Rs. 180/-\nManufactured by: Leaf Foods, Pune 411001\nMfg: Jan 2025\nConsumer Care: 9876543210 care@example.in\nCountry of Origin: India","confidence":96},
+  {"name":"oats-carton.png","rawText":"Commodity: Daily Oats\nNet Quantity: 500 g\nMRP Rs. 220/-\nPacked by: Grain House, Delhi 110001\nPacked: Feb 2025\nConsumer Care: 18001234567\nMade in India","confidence":82},
+  {"name":"honey-jar-label.jpg","rawText":"Commodity: Pure Honey\nNet Quantity: 250 g\nMRP ₹320/-\nImported by: Nature Trade, Mumbai 400001\nImported: Mar 2024\nConsumer Care: care@example.in\nCountry of Origin: India","confidence":39}
+]

@@ -47,7 +47,7 @@
 
     <section class="panel upload-panel" aria-labelledby="upload-heading">
       <div class="section-heading">
-        <div><p class="step-label">STEP 1</p><h2 id="upload-heading">Add product label images</h2></div>
+        <div><h2 id="upload-heading">Add product label images</h2></div>
         <span class="file-count" id="file-count">0 images</span>
       </div>
       <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop JPG and PNG images">
@@ -81,26 +81,22 @@
     </section>
     <section class="panel extractor-metrics" aria-labelledby="extractor-metrics-heading">
       <div class="section-heading"><div><p class="step-label">EXTRACTOR COMPARISON</p><h2 id="extractor-metrics-heading">Ground-truth metrics</h2></div><label class="secondary-button ground-truth-label" for="ground-truth-input">Upload ground-truth CSV</label><input id="ground-truth-input" class="visually-hidden" type="file" accept=".csv,text/csv"></div>
-      <p id="ground-truth-status" class="section-copy" role="status">Upload a CSV with image_name, field values, and true_verdict to compare extractors.</p>
+      <p id="ground-truth-status" class="section-copy" role="status">Upload a ground-truth CSV to compare extractors.</p>
       <div id="extractor-metrics-output" class="extractor-metrics-output" aria-live="polite"></div>
     </section>
 
     <section class="panel results-panel" aria-labelledby="results-heading">
       <div class="results-heading">
-        <div><p class="step-label">STEP 2</p><h2 id="results-heading">Compliance results</h2><p class="section-copy">Field-level findings for each uploaded label.</p></div>
-        <div class="download-actions"><button class="secondary-button" id="download-csv" type="button">↓ <span>Download CSV</span></button><button class="secondary-button" id="download-json" type="button">↓ <span>Download JSON</span></button><button class="secondary-button" id="print-report" type="button">Print summary</button></div>
+        <div><h2 id="results-heading">Compliance results</h2><p class="section-copy">Field-level findings for each uploaded label.</p></div>
+        <div class="download-actions"><span id="demo-badge" class="demo-badge" hidden>DEMO DATA</span><button class="secondary-button" id="load-demo" type="button">Load demo data</button><button class="secondary-button" id="download-csv" type="button">↓ <span>Download CSV</span></button><button class="secondary-button" id="download-json" type="button">↓ <span>Download JSON</span></button><button class="secondary-button" id="print-report" type="button">Print summary</button></div>
       </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th scope="col">IMAGE NAME</th><th scope="col">OCR TEXT &amp; CONFIDENCE</th><th scope="col">OVERALL VERDICT</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
-          <tbody id="results-body">
-            <tr class="result-row"><td><div class="image-cell"><span class="mini-thumb thumb-one" aria-hidden="true"><span>ORGANIC<br>TEA</span></span><span><strong>green-tea-pack.jpg</strong><small>Front label</small></span></div></td><td><div class="field-chips"><span>Net qty · 100 g</span><span>MRP · ₹180</span><span>Manufacturer · 2</span><span class="more-chip">+2</span></div></td><td><span class="badge badge-compliant"><i></i> COMPLIANT</span></td><td><details class="finding-details"><summary aria-label="Show findings"></summary><div class="finding-popover"><strong>Field-level findings</strong><p>All required declarations found.</p><ul><li><span class="finding-ok">✓</span> Net quantity declared</li><li><span class="finding-ok">✓</span> MRP inclusive of all taxes</li><li><span class="finding-ok">✓</span> Manufacturer details present</li></ul></div></details></td></tr>
-            <tr class="result-row"><td><div class="image-cell"><span class="mini-thumb thumb-two" aria-hidden="true"><span>DAILY<br>OATS</span></span><span><strong>oats-carton.png</strong><small>Front label</small></span></div></td><td><div class="field-chips"><span>Net qty · 500 g</span><span>MRP · ₹—</span><span>Manufacturer · 1</span><span class="more-chip">+1</span></div></td><td><span class="badge badge-noncompliant"><i></i> NON-COMPLIANT</span></td><td><details class="finding-details"><summary aria-label="Show findings"></summary><div class="finding-popover"><strong>Field-level findings</strong><p>One required declaration appears to be missing.</p><ul><li><span class="finding-ok">✓</span> Net quantity declared</li><li><span class="finding-no">×</span> Maximum retail price not detected</li><li><span class="finding-ok">✓</span> Manufacturer details present</li></ul></div></details></td></tr>
-            <tr class="result-row"><td><div class="image-cell"><span class="mini-thumb thumb-three" aria-hidden="true"><span>PURE<br>HONEY</span></span><span><strong>honey-jar-label.jpg</strong><small>Wrap label</small></span></div></td><td><div class="field-chips"><span>Net qty · 250 g</span><span>MRP · ₹320</span><span>Manufacturer · —</span><span class="more-chip">+1</span></div></td><td><span class="badge badge-review"><i></i> NEEDS REVIEW</span></td><td><details class="finding-details"><summary aria-label="Show findings"></summary><div class="finding-popover"><strong>Field-level findings</strong><p>Some details need a manual check.</p><ul><li><span class="finding-ok">✓</span> Net quantity declared</li><li><span class="finding-ok">✓</span> MRP detected</li><li><span class="finding-warn">!</span> Manufacturer address needs review</li></ul></div></details></td></tr>
-          </tbody>
+          <tbody id="results-body"><tr class="empty-state-row"><td colspan="4">No results yet. Upload label images and click Run Compliance Check.</td></tr></tbody>
         </table>
       </div>
-      <div class="table-footer"><span>Showing sample results</span><span>Expand a row to view field-level findings</span></div>
+      <div class="table-footer"><span id="results-count">Showing 0 of 0 results</span><span>Expand a row to view field-level findings</span></div>
     </section>
 
     <footer class="page-footer"><span>Packaged-Label Compliance Checker</span><span>For guidance only · Verify against applicable rules</span></footer>
