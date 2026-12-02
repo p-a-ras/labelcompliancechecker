@@ -45,7 +45,8 @@ const LabelReport = (() => {
         FIELDS.forEach((field) => {
           if (String(truth[field] ?? "").trim() === "") return;
           perField[field].total += 1; fieldTotal += 1;
-          if (normalize(actual[field]) === normalize(truth[field])) { perField[field].correct += 1; fieldCorrect += 1; }
+          const predicted = actual[field] && typeof actual[field] === "object" ? actual[field].value : actual[field];
+          if (normalize(predicted) === normalize(truth[field])) { perField[field].correct += 1; fieldCorrect += 1; }
         });
         if (truth.true_verdict) {
           decisionTotal += 1;

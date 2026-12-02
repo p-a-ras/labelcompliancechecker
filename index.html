@@ -79,6 +79,11 @@
       <article class="metric-card"><span class="metric-icon metric-red" aria-hidden="true">!</span><div><p>Non-compliant</p><strong>—</strong><span>Require attention</span></div></article>
       <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Needs review</p><strong>—</strong><span>Check manually</span></div></article>
     </section>
+    <section class="panel extractor-metrics" aria-labelledby="extractor-metrics-heading">
+      <div class="section-heading"><div><p class="step-label">EXTRACTOR COMPARISON</p><h2 id="extractor-metrics-heading">Ground-truth metrics</h2></div><label class="secondary-button ground-truth-label" for="ground-truth-input">Upload ground-truth CSV</label><input id="ground-truth-input" class="visually-hidden" type="file" accept=".csv,text/csv"></div>
+      <p id="ground-truth-status" class="section-copy" role="status">Upload a CSV with image_name, field values, and true_verdict to compare extractors.</p>
+      <div id="extractor-metrics-output" class="extractor-metrics-output" aria-live="polite"></div>
+    </section>
 
     <section class="panel results-panel" aria-labelledby="results-heading">
       <div class="results-heading">
@@ -102,6 +107,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="ocr.js"></script>
+  <script src="extractor2.js"></script>
   <script src="rules.js"></script>
   <script src="report.js"></script>
   <script src="app.js"></script>

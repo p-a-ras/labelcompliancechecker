@@ -72,8 +72,19 @@ function makeCell(content, className) {
   return cell;
 }
 
-function renderResults(results) {
-  latestResults = results.map((item) => ({ ...item, fields: extractFields(item.rawText), verdict: "NEEDS REVIEW", findings: [] }));
+async function renderResults(results) {
+  latestResults = await Promise.all(results.map(async (item) => {
+    const fields = extractFields(item.rawText);
+    const improvedFields = await extractFieldsImproved(item);
+    const improvedValues = Object.fromEntries(Object.entries(improvedFields).map(([key, entry]) => [key, entry.value]));
+    const confidenceValues = Object.values(improvedFields).map((entry) => entry.confidence).filter((value) => value > 0);
+    const improvedConfidence = confidenceValues.length ? confidenceValues.reduce((sum, value) => sum + value, 0) / confidenceValues.length : 0;
+    const [regexEvaluation, improvedEvaluation] = await Promise.all([
+      LabelRules.evaluateFields(fields, item.confidence),
+      LabelRules.evaluateFields(improvedValues, improvedConfidence)
+    ]);
+    return { ...item, fields, improvedFields, verdict: "NEEDS REVIEW", findings: [], regexVerdict: regexEvaluation.verdict, improvedVerdict: improvedEvaluation.verdict };
+  }));
   resultsBody.replaceChildren();
   latestResults.forEach(({ file, rawText, confidence, error, fields }) => {
     const row = document.createElement("tr");
@@ -132,10 +143,30 @@ function renderResults(results) {
     content.className = "finding-popover";
     const heading = document.createElement("strong");
     heading.textContent = "Raw OCR text";
+    const extractorColumns = document.createElement("div");
+    extractorColumns.className = "extractor-columns";
+    [
+      { name: "Regex baseline", values: Object.fromEntries(Object.entries(fields).map(([field, value]) => [field, { value, confidence: confidence ?? 0, sourceLine: "OCR text" }])) },
+      { name: "Improved extractor", values: latestResults.find((entry) => entry.file === file)?.improvedFields || {} }
+    ].forEach((extractor) => {
+      const column = document.createElement("section");
+      column.className = "extractor-result";
+      const title = document.createElement("h4");
+      title.textContent = extractor.name;
+      column.append(title);
+      Object.entries(extractor.values).forEach(([field, extracted]) => {
+        const value = typeof extracted === "object" && extracted !== null ? extracted.value : extracted;
+        const detail = typeof extracted === "object" && extracted !== null ? ` · ${extracted.confidence}% · ${extracted.sourceLine || "No source line"}` : "";
+        const line = document.createElement("p");
+        line.textContent = `${field}: ${value || "Not detected"}${detail}`;
+        column.append(line);
+      });
+      extractorColumns.append(column);
+    });
     const fullText = document.createElement("pre");
     fullText.className = "ocr-full-text";
     fullText.textContent = rawText || (error ? `Unreadable image: ${error}` : "No text detected.");
-    content.append(heading, fullText);
+    content.append(heading, extractorColumns, fullText);
     details.append(summary, content);
     detailsCell.append(details);
     row.append(detailsCell);
@@ -192,7 +223,7 @@ runButton.addEventListener("click", async () => {
       progressTrack.setAttribute("aria-valuenow", String(progress.percent));
       runCaption.textContent = `Reading ${progress.file.name} · ${progress.completed} of ${progress.total}`;
     });
-    renderResults(results);
+    await renderResults(results);
     runCaption.textContent = "OCR complete · Review extracted text below";
   } catch (error) {
     uploadError.textContent = error.message || "OCR could not start. Please try again.";
@@ -303,4 +334,56 @@ LabelRules.loadRules().then((config) => {
 }).catch((error) => {
   regulationsError.hidden = false;
   regulationsError.textContent = `Could not load Rules & Regulations. ${error.message} Serve the folder over HTTP and confirm rules.json is present.`;
+});
+
+const groundTruthInput = document.getElementById("ground-truth-input");
+const groundTruthStatus = document.getElementById("ground-truth-status");
+const metricsOutput = document.getElementById("extractor-metrics-output");
+
+function renderExtractorMetrics(metrics) {
+  metricsOutput.replaceChildren();
+  const table = document.createElement("table");
+  table.className = "comparison-table";
+  const head = document.createElement("thead");
+  const header = document.createElement("tr");
+  ["Metric", "Regex baseline", "Improved extractor"].forEach((label) => {
+    const cell = document.createElement("th"); cell.textContent = label; header.append(cell);
+  });
+  head.append(header);
+  const body = document.createElement("tbody");
+  const rows = [
+    ["Overall field accuracy", metrics["Regex baseline"].fieldAccuracy, metrics["Improved extractor"].fieldAccuracy],
+    ["Rule-decision accuracy", metrics["Regex baseline"].ruleDecisionAccuracy, metrics["Improved extractor"].ruleDecisionAccuracy],
+    ...ImprovedExtractor.fields.map((field) => [`${field} accuracy`, metrics["Regex baseline"].perField[field], metrics["Improved extractor"].perField[field]])
+  ];
+  rows.forEach(([label, baseline, improved]) => {
+    const row = document.createElement("tr");
+    [label, baseline === null ? "—" : `${baseline}%`, improved === null ? "—" : `${improved}%`].forEach((value) => {
+      const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
+    });
+    body.append(row);
+  });
+  table.append(head, body);
+  metricsOutput.append(table);
+}
+
+groundTruthInput.addEventListener("change", async () => {
+  const file = groundTruthInput.files?.[0];
+  if (!file) return;
+  try {
+    const rows = LabelReport.parseCSV(await file.text());
+    if (!rows.length || !Object.hasOwn(rows[0], "image_name") || !Object.hasOwn(rows[0], "true_verdict")) {
+      throw new Error("CSV must include image_name and true_verdict columns plus ground-truth field columns.");
+    }
+    if (!latestResults.length) throw new Error("Run OCR on images before evaluating ground truth.");
+    const metrics = LabelReport.compare(rows, latestResults, {
+      "Regex baseline": (item) => ({ ...item.fields, verdict: item.regexVerdict }),
+      "Improved extractor": (item) => ({ ...item.improvedFields, verdict: item.improvedVerdict })
+    });
+    renderExtractorMetrics(metrics);
+    groundTruthStatus.textContent = `${file.name}: metrics calculated for ${rows.length} CSV row(s).`;
+  } catch (error) {
+    metricsOutput.replaceChildren();
+    groundTruthStatus.textContent = `Could not evaluate CSV: ${error.message}`;
+  }
 });

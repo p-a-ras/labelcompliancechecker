@@ -1,0 +1,9 @@
+{
+  "commodityName": ["commodity name", "common name", "product name", "description of commodity"],
+  "netQuantity": ["net quantity", "net qty", "quantity", "net wt", "net weight"],
+  "mrp": ["maximum retail price", "mrp", "m r p", "retail price"],
+  "manufacturerPackerImporter": ["manufactured by", "manufacturer", "packed by", "packer", "imported by", "importer"],
+  "manufacturePackingImportDate": ["date of manufacture", "manufacturing date", "manufactured", "mfg", "date of packing", "packed", "packing date", "date of import", "imported"],
+  "consumerCare": ["consumer care", "customer care", "consumer complaints", "helpline", "toll free", "contact"],
+  "countryOfOrigin": ["country of origin", "made in", "product of", "origin"]
+}
