@@ -7,15 +7,33 @@
       "name": "Legal Metrology (Packaged Commodities) Rules, 2011",
       "authority": "Government of India, Ministry of Consumer Affairs, Food and Public Distribution (Department of Consumer Affairs)",
       "summary": "These rules prescribe declarations for pre-packaged commodities, including identity, quantity, price, responsible business details, and consumer contact information. This project checks only the specific formats and fields listed below; verify requirements and clause references against the official text.",
-      "source": "ADD OFFICIAL LINK",
+      "officialLinks": [
+        {
+          "label": "Department of Consumer Affairs: Legal Metrology rules and amendments",
+          "url": "https://consumeraffairs.nic.in/acts-and-rules/legal-metrology"
+        },
+        {
+          "label": "Rules with all amendments (Dept. of Consumer Affairs)",
+          "url": "https://consumeraffairs.nic.in/latestnews/legal-metrology-packaged-commodities-rules-2011-all-amendments"
+        }
+      ],
       "checkedByTool": true
     },
     {
       "id": "fssai-packaging-labelling-2020",
-      "name": "FSSAI: Food Safety and Standards (Packaging and Labelling) Regulations, 2020",
+      "name": "FSSAI Labelling and Display Regulations, 2020",
       "authority": "Food Safety and Standards Authority of India (FSSAI), Ministry of Health and Family Welfare, Government of India",
       "summary": "Food packaging and labelling requirements apply to regulated food products. This project currently has no FSSAI rules in its rule engine and does not check these requirements.",
-      "source": "ADD OFFICIAL LINK",
+      "officialLinks": [
+        {
+          "label": "FSSAI FAQs on Labelling & Display Regulations, 2020",
+          "url": "https://fssai.gov.in/upload/uploadfiles/files/FAQ_Labelling_Display_23_06_2022.pdf"
+        },
+        {
+          "label": "FSSAI compendium: Labelling and Display Regulations",
+          "url": "https://www.fssai.gov.in/upload/uploadfiles/files/Comp_Labelling.pdf"
+        }
+      ],
       "checkedByTool": false
     }
   ],

@@ -261,20 +261,20 @@ function showRegulation(regulation, rules) {
     regulationDetails.append(none);
   }
 
-  const source = document.createElement("a");
-  source.className = "regulation-source";
-  if (/^https:\/\//i.test(regulation.source || "")) {
-    source.href = regulation.source;
+  (regulation.officialLinks || []).forEach((officialLink) => {
+    const source = document.createElement("a");
+    source.className = "regulation-source";
+    source.href = officialLink.url;
     source.target = "_blank";
     source.rel = "noopener noreferrer";
-    source.textContent = "Official source (opens in a new tab)";
-  } else {
-    source.classList.add("placeholder");
-    source.href = "#";
-    source.textContent = "ADD OFFICIAL LINK";
-    source.addEventListener("click", (event) => event.preventDefault());
-  }
-  regulationDetails.append(source);
+    source.setAttribute("aria-label", `${officialLink.label} (opens in a new tab)`);
+    source.append(document.createTextNode("Official source ↗"));
+    const label = document.createElement("span");
+    label.className = "regulation-source-label";
+    label.textContent = officialLink.label;
+    source.append(label);
+    regulationDetails.append(source);
+  });
 }
 
 regulationSelect.addEventListener("change", async () => {
@@ -303,11 +303,4 @@ LabelRules.loadRules().then((config) => {
 }).catch((error) => {
   regulationsError.hidden = false;
   regulationsError.textContent = `Could not load Rules & Regulations. ${error.message} Serve the folder over HTTP and confirm rules.json is present.`;
-});
-
-const howDialog = document.getElementById("how-dialog");
-document.getElementById("open-how").addEventListener("click", () => howDialog.showModal());
-document.getElementById("close-how").addEventListener("click", () => howDialog.close());
-howDialog.addEventListener("click", (event) => {
-  if (event.target === howDialog) howDialog.close();
 });
