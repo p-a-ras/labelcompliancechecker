@@ -76,10 +76,10 @@
     </section>
 
     <section class="metrics-grid" aria-label="Compliance metrics">
-      <article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▧</span><div><p>Total labels</p><strong>—</strong><span>Images reviewed</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Compliant</p><strong>—</strong><span>Meet all checks</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-red" aria-hidden="true">!</span><div><p>Non-compliant</p><strong>—</strong><span>Require attention</span></div></article>
-      <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Needs review</p><strong>—</strong><span>Check manually</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▧</span><div><p>Total labels</p><strong id="metric-total">0</strong><span>Images reviewed</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Compliant</p><strong id="metric-compliant">0</strong><span>Meet all checks</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-red" aria-hidden="true">!</span><div><p>Non-compliant</p><strong id="metric-noncompliant">0</strong><span>Require attention</span></div></article>
+      <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Needs review</p><strong id="metric-review">0</strong><span>Check manually</span></div></article>
     </section>
     <section class="panel extractor-metrics" aria-labelledby="extractor-metrics-heading">
       <div class="section-heading"><div><div class="step-label">EXTRACTOR COMPARISON</div><h2 id="extractor-metrics-heading">Ground-truth metrics</h2></div><label class="secondary-button ground-truth-label" for="ground-truth-input">Upload ground-truth CSV</label><input id="ground-truth-input" class="visually-hidden" type="file" accept=".csv,text/csv"></div>
